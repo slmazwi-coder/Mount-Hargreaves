@@ -1,203 +1,177 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
-import { ChevronLeft, ChevronRight, Image as ImageIcon, ArrowRight, Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const SLIDE_DURATION = 6000;
 
 const slides = [
-  { url: '/assets/hero/images (2).jpeg', title: 'Academic', subtitle: 'Excellence', caption: 'Empowering minds for a brighter tomorrow.', alt: 'Mount Hargreaves SSS students demonstrating academic excellence' },
-  { url: '/assets/hero/images (1).jpeg', title: 'Discipline', subtitle: '& Pride', caption: 'Building character through dedication and respect.', alt: 'Mount Hargreaves SSS learners showing discipline and school pride' },
-  { url: '/assets/hero/3e7e487a933835fd2aa5936d57c7cdd6.png', title: 'Our Team', subtitle: '& Community', caption: 'Fostering unity and collaboration in every endeavor.', alt: 'Mount Hargreaves SSS staff and school community' },
-  { url: '/assets/hero/d8d53f724e0b195658e83c643a6b491e.png', title: 'Celebrating', subtitle: 'Achievements', caption: 'Honoring hard work, dedication, and success.', alt: 'Mount Hargreaves SSS celebrating student achievements' },
+  {
+    url: '/assets/hero/images (2).jpeg',
+    caption: 'Learners coming together for a school assembly.',
+    alt: 'Mount Hargreaves learners gathered together at school',
+  },
+  {
+    url: '/assets/hero/images (1).jpeg',
+    caption: 'Building character through discipline and pride.',
+    alt: 'Mount Hargreaves learners taking part in a school event',
+  },
+  {
+    url: '/assets/hero/3e7e487a933835fd2aa5936d57c7cdd6.png',
+    caption: 'A dedicated team supporting every learner.',
+    alt: 'Mount Hargreaves Senior Secondary School staff',
+  },
+  {
+    url: '/assets/hero/d8d53f724e0b195658e83c643a6b491e.png',
+    caption: 'Our school community celebrating together.',
+    alt: 'Mount Hargreaves school staff celebrating together',
+  },
 ];
 
 export const Hero = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [failed, setFailed] = useState<Record<number, boolean>>({});
-  const [isPaused, setIsPaused] = useState(false);
-  
-  const containerRef = useRef(null);
-  const { scrollY } = useScroll();
-  // We use scrollY to create a subtle parallax effect on the background image
-  const y = useTransform(scrollY, [0, 1000], [0, 300]);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isPaused = isHovered || isFocused;
 
   useEffect(() => {
     if (isPaused) return;
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % slides.length);
+    const timer = window.setInterval(() => {
+      setCurrentIndex((index) => (index + 1) % slides.length);
     }, SLIDE_DURATION);
-    return () => clearInterval(timer);
+    return () => window.clearInterval(timer);
   }, [isPaused]);
 
-  const next = () => setCurrentIndex((prev) => (prev + 1) % slides.length);
-  const prev = () => setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
-  const goTo = (index: number) => setCurrentIndex(index);
-
-  const slide = slides[currentIndex];
-  const showImage = !!slide.url && !failed[currentIndex];
-
-  // Animation variants
-  const textContainer = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.3,
-      }
-    }
+  const showPrevious = () => {
+    setCurrentIndex((index) => (index - 1 + slides.length) % slides.length);
   };
-
-  const textItem = {
-    hidden: { opacity: 0, y: 30, filter: 'blur(10px)' },
-    show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+  const showNext = () => {
+    setCurrentIndex((index) => (index + 1) % slides.length);
   };
 
   return (
-    <div 
-      ref={containerRef}
-      className="relative h-screen min-h-[700px] w-full overflow-hidden bg-[#0a1128]"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={currentIndex}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease: 'easeInOut' }}
-          className="absolute inset-0 z-0"
-        >
-          {showImage ? (
-            <motion.div
-              style={{ y }}
-              className="absolute inset-0 w-full h-[120%] -top-[10%]"
+    <section className="relative isolate overflow-hidden bg-[#f7f8f4]">
+      <div className="absolute -right-32 -top-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#e8eee5] blur-3xl" />
+
+      <div className="mx-auto grid min-h-[min(760px,calc(100svh-7rem))] max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.94fr] lg:gap-16 lg:px-10">
+        <div className="max-w-2xl">
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#dce5d9] bg-white/80 px-4 py-2 text-sm font-semibold text-[#31533b] shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-[#bf8a36]" />
+            2027 applications are open
+          </div>
+
+          <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-[#617863]">
+            Mount Hargreaves Senior Secondary School
+          </p>
+          <h1 className="max-w-xl font-serif text-5xl font-semibold leading-[1.05] tracking-tight text-[#172d25] sm:text-6xl lg:text-[4.5rem]">
+            A strong start.
+            <span className="mt-1 block text-[#58754e]">A brighter future.</span>
+          </h1>
+          <p className="mt-7 max-w-xl text-lg leading-8 text-[#52615a] sm:text-xl">
+            A place to learn with purpose, grow in confidence and find your path.
+            Here, every learner is supported to do their best.
+          </p>
+
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <Link
+              to="/admissions"
+              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-lg bg-[#183c2c] px-7 py-4 font-semibold text-white shadow-lg shadow-[#183c2c]/15 transition hover:-translate-y-0.5 hover:bg-[#102d20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183c2c]"
             >
-              <motion.img
-                initial={{ scale: 1.05 }}
-                animate={{ scale: 1.15 }}
-                transition={{ duration: SLIDE_DURATION / 1000 + 2, ease: 'linear' }}
-                src={slide.url}
-                alt={slide.alt}
-                className="w-full h-full object-cover object-center"
-                onError={() => setFailed((p) => ({ ...p, [currentIndex]: true }))}
-              />
-            </motion.div>
-          ) : (
-            <div className="h-full w-full bg-gradient-to-br from-[#0B1F3B] via-[#0B2A57] to-[#081529] flex items-center justify-center">
-              <div className="text-center text-white/70 px-6">
-                <div className="mx-auto mb-3 w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center border border-white/15">
-                  <ImageIcon />
-                </div>
-                <div className="font-semibold">Hero image placeholder</div>
-                <div className="text-sm text-white/60">
-                  Add images to <span className="font-mono">public/assets/hero/</span>
-                </div>
+              Explore admissions
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+            </Link>
+            <Link
+              to="/about"
+              className="inline-flex min-h-14 items-center justify-center rounded-lg border border-[#cbd5cb] bg-white/70 px-7 py-4 font-semibold text-[#243c30] transition hover:border-[#789179] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183c2c]"
+            >
+              Discover our school
+            </Link>
+          </div>
+
+          <div className="mt-9 inline-flex items-center gap-2 text-sm font-medium text-[#69766d]">
+            <MapPin size={16} className="text-[#58754e]" />
+            Matatiele, Eastern Cape
+            <span aria-hidden="true" className="mx-1 h-1 w-1 rounded-full bg-[#a0aaa1]" />
+            Grades 8–12
+          </div>
+        </div>
+
+        <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
+          <div
+            className="overflow-hidden rounded-[1.75rem] bg-[#e7ece5]"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocusCapture={() => setIsFocused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setIsFocused(false);
+              }
+            }}
+            role="group"
+            aria-roledescription="carousel"
+            aria-label="School photos"
+          >
+            <div className="relative aspect-[4/3] sm:aspect-[5/4]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={slides[currentIndex].url}
+                  src={slides[currentIndex].url}
+                  alt={slides[currentIndex].alt}
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.45 }}
+                />
+              </AnimatePresence>
+            </div>
+
+            <div className="flex min-h-20 items-center justify-between gap-4 bg-white px-4 py-4 sm:px-6">
+              <p aria-live="polite" className="text-sm font-medium leading-6 text-[#52615a] sm:text-base">
+                {slides[currentIndex].caption}
+              </p>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={showPrevious}
+                  aria-label="Previous school photo"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce5d9] text-[#31533b] transition hover:bg-[#f1f5ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183c2c]"
+                >
+                  <ArrowLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={showNext}
+                  aria-label="Next school photo"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce5d9] text-[#31533b] transition hover:bg-[#f1f5ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183c2c]"
+                >
+                  <ArrowRight size={18} />
+                </button>
               </div>
             </div>
-          )}
-          
-          {/* Complex Gradient Overlays for premium look and text readability */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3B] via-[#0B1F3B]/40 to-transparent opacity-90 mix-blend-multiply" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1F3B]/80 via-transparent to-[#0B1F3B]/30 opacity-80" />
-          <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px]" />
-        </motion.div>
-      </AnimatePresence>
+          </div>
 
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 max-w-7xl mx-auto w-full pt-20">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`content-${currentIndex}`}
-            variants={textContainer}
-            initial="hidden"
-            animate="show"
-            exit={{ opacity: 0, y: -20, transition: { duration: 0.4 } }}
-            className="flex flex-col items-center max-w-4xl"
-          >
-            <motion.div variants={textItem} className="mb-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/90 text-sm md:text-base font-medium uppercase tracking-widest shadow-xl">
-              <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-              Mount Hargreaves SSS
-            </motion.div>
-
-            <motion.h1 variants={textItem} className="text-5xl md:text-7xl lg:text-8xl font-black text-white tracking-tight leading-[1.1] mb-2 drop-shadow-2xl">
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-white/70">
-                {slide.title}
-              </span>
-              <span className="block mt-2">
-                {slide.subtitle}
-              </span>
-            </motion.h1>
-
-            <motion.p variants={textItem} className="mt-8 text-lg md:text-2xl font-light text-blue-50/90 max-w-2xl drop-shadow-md">
-              {slide.caption}
-            </motion.p>
-            
-            <motion.p variants={textItem} className="mt-6 text-xl md:text-3xl font-medium italic text-blue-200/90 font-serif">
-              "We Can"
-            </motion.p>
-
-            <motion.div variants={textItem} className="mt-12 flex flex-col sm:flex-row gap-5 items-center justify-center">
-              <a href="/admissions" className="group relative px-8 py-4 bg-white text-[#0B1F3B] rounded-full font-bold text-lg overflow-hidden shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:shadow-[0_0_60px_rgba(255,255,255,0.5)] transition-all duration-300 transform hover:-translate-y-1">
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-black/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out" />
-                <span className="relative flex items-center gap-2">
-                  Apply Now <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                </span>
-              </a>
-              <a href="/about" className="group px-8 py-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full font-semibold text-lg hover:bg-white/20 transition-all duration-300 flex items-center gap-2 hover:border-white/40 transform hover:-translate-y-1">
-                <Play size={18} className="fill-white group-hover:scale-110 transition-transform" />
-                Discover More
-              </a>
-            </motion.div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Navigation Arrows */}
-      <div className="absolute inset-y-0 w-full flex justify-between items-center px-4 md:px-8 z-20 pointer-events-none">
-        <button
-          onClick={prev}
-          className="pointer-events-auto h-14 w-14 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-[#0B1F3B] transition-all duration-300 transform hover:scale-110 group"
-          aria-label="Previous slide"
-        >
-          <ChevronLeft size={28} className="group-hover:-translate-x-0.5 transition-transform" />
-        </button>
-        <button
-          onClick={next}
-          className="pointer-events-auto h-14 w-14 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-[#0B1F3B] transition-all duration-300 transform hover:scale-110 group"
-          aria-label="Next slide"
-        >
-          <ChevronRight size={28} className="group-hover:translate-x-0.5 transition-transform" />
-        </button>
-      </div>
-
-      {/* Progress Indicators */}
-      <div className="absolute bottom-8 left-0 w-full flex justify-center z-20">
-        <div className="flex gap-3 items-center bg-black/20 backdrop-blur-md px-6 py-3 rounded-full border border-white/10 shadow-2xl">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => goTo(i)}
-              className="relative group py-2"
-              aria-label={`Go to slide ${i + 1}`}
-            >
-              <div className={`h-1.5 rounded-full transition-all duration-500 overflow-hidden ${i === currentIndex ? 'w-12 bg-white/30' : 'w-4 bg-white/30 group-hover:bg-white/50'}`}>
-                {i === currentIndex && !isPaused && (
-                  <motion.div 
-                    initial={{ width: "0%" }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: SLIDE_DURATION / 1000, ease: "linear" }}
-                    className="h-full bg-white"
-                  />
-                )}
-                {i === currentIndex && isPaused && (
-                  <div className="h-full w-full bg-white" />
-                )}
-              </div>
-            </button>
-          ))}
+          <div className="mt-4 flex items-center justify-between gap-4 px-1">
+            <div className="flex items-center gap-2" aria-label="Choose a school photo">
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.url}
+                  type="button"
+                  onClick={() => setCurrentIndex(index)}
+                  aria-label={`Show photo ${index + 1} of ${slides.length}`}
+                  aria-current={index === currentIndex ? 'true' : undefined}
+                  className={`h-2 rounded-full transition-all ${
+                    index === currentIndex ? 'w-7 bg-[#31533b]' : 'w-2 bg-[#c6d0c4] hover:bg-[#819083]'
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#819083]">
+              We Can
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
